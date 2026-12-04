@@ -104,3 +104,21 @@ La web NO promete cuánto se tarda en poner nada en marcha: ni «en días», ni 
 - Aircontec: caso en anónimo y sin capturas hasta autorización expresa.
 - `vercel.json` lleva un `ignoreCommand` (06/10/2026) que compara contra `VERCEL_GIT_PREVIOUS_SHA` (el último deploy real) y NO contra `HEAD^`, que cancelaba deploys buenos con dos commits seguidos (nota `bug_vercel_ignorecommand_head_caret_cancelaba_deploys_15sep`). Ignora solo `*.md`, `memoria/`, `docs/`, `.claude/`, `*.sql`, `scripts/`, `tests/` y `.github/`. Tras cada push a `main`: `npx vercel ls`, un commit de solo docs sale como «Canceled» A PROPÓSITO.
 
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+## Diagnóstico por pasos — `/diagnostico` (04/12/2026, en producción)
+- `app/components/Diagnostico.tsx` + `app/diagnostico/page.tsx`: cuatro preguntas de pulsar (sector, qué quita tiempo, volumen, herramientas) y los datos al final. Envía por `/api/contact` (la misma puerta que `ContactForm`), con las respuestas en `message`; el lead llega al CRM como `source=web` con el bloque «DIAGNÓSTICO DE LA WEB» en las notas. Probado en producción el 04/12 con un contacto de prueba (creado, visto en la BD y borrado).
+- Enlazado en el pie y en el sitemap. El botón «Solicitar diagnóstico» de la cabecera sigue yendo a `#contacto` (cambiarlo es decisión de Pachi).
+- Las casillas van sobre blanco: usan la clase `casilla-clara` porque la regla global de `globals.css` pinta en claro el texto de todos los `input`.
+- Al acabar recomienda páginas según lo marcado (`ENCAJA`): solo nombra lo que ya ofrecemos, sin cifras.
+- En el móvil el aviso de Aria y el botón de voz tapan parte de la pantalla de «Recibido» (son el `AssistantDock`, que no se toca).
+- CI: no hay (el runner del Mac solo está dado de alta en el CRM y Aircontec); tipos los pasa el pre-push.
