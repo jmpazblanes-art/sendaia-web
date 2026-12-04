@@ -96,6 +96,7 @@ export default function Diagnostico() {
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault()
+    if (!acepta) return // sin la casilla marcada no se envía nada (el botón ya está desactivado)
     setEstado('loading')
     try {
       const params = new URLSearchParams(window.location.search)
@@ -115,7 +116,7 @@ export default function Diagnostico() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: datos.name, email: datos.email, phone: datos.phone, website: datos.website, message, origen }),
+        body: JSON.stringify({ name: datos.name, email: datos.email, phone: datos.phone, website: datos.website, message, origen, consentimiento: acepta }),
         // Si el servidor no contesta en 20 s se avisa del fallo en vez de dejar «Enviando…» para siempre.
         signal: AbortSignal.timeout(20_000),
       })
