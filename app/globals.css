@@ -311,3 +311,7 @@ h1, h2 {
   opacity: 0.5;
 }
 
+
+/* Casillas sobre fondo claro (diagnóstico por pasos): la regla general de arriba es para formularios sobre azul. */
+input.casilla-clara { color: var(--grafito); }
+input.casilla-clara::placeholder { color: rgba(91, 88, 83, 0.75); }

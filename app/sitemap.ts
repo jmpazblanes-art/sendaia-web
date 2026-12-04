@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ['/casos-reales', 0.8],
       ['/sendaia', 0.7],
       ['/calculadora', 0.6],
+      ['/diagnostico', 0.8],
       ['/soluciones', 0.5],
     ].map(([ruta, prioridad]) => ({
       url: `${SITE_URL}${ruta}`,
