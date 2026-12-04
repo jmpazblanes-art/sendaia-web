@@ -25,7 +25,8 @@ function ContactForm() {
         utm_medium: params.get('utm_medium') || undefined,
         utm_campaign: params.get('utm_campaign') || undefined,
         landing: window.location.pathname,
-        referrer: document.referrer || undefined,
+        // Solo el dominio de procedencia (Codex 04/12): la dirección completa puede llevar datos en sus parámetros.
+        referrer: (() => { try { return document.referrer ? new URL(document.referrer).origin : undefined } catch { return undefined } })(),
       }
 
       const res = await fetch('/api/contact', {

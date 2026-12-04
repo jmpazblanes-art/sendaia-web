@@ -57,6 +57,14 @@ const ENCAJA: { si: string; titulo: string; texto: string; ruta: string }[] = [
   { si: 'Seguir a los clientes que preguntaron', titulo: 'Seguimiento automático', texto: 'Nadie que preguntó se queda sin respuesta ni sin segunda llamada.', ruta: '/automatizaciones' },
 ]
 
+function dominioDe(direccion: string): string | undefined {
+  try {
+    return direccion ? new URL(direccion).origin : undefined
+  } catch {
+    return undefined
+  }
+}
+
 type Respuestas = Record<Paso['id'], string[]>
 const VACIO: Respuestas = { sector: [], tareas: [], volumen: [], herramientas: [] }
 
@@ -96,16 +104,20 @@ export default function Diagnostico() {
         utm_medium: params.get('utm_medium') || undefined,
         utm_campaign: params.get('utm_campaign') || undefined,
         landing: window.location.pathname,
-        referrer: document.referrer || undefined,
+        // Solo el dominio de procedencia: la dirección completa puede llevar datos en sus parámetros.
+        referrer: dominioDe(document.referrer),
       }
       const message = [
         'DIAGNÓSTICO DE LA WEB',
         ...PASOS.map((p) => `${p.pregunta} ${resp[p.id].join(', ') || 'sin contestar'}`),
+        `Aceptó la política de privacidad el ${new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' })} (hora de Madrid).`,
       ].join('\n')
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: datos.name, email: datos.email, phone: datos.phone, website: datos.website, message, origen }),
+        // Si el servidor no contesta en 20 s se avisa del fallo en vez de dejar «Enviando…» para siempre.
+        signal: AbortSignal.timeout(20_000),
       })
       if (res.ok) track('form_submit', { form: 'diagnostico', has_phone: Boolean(datos.phone) })
       setEstado(res.ok ? 'ok' : 'error')
