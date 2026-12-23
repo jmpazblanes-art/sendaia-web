@@ -1,12 +1,15 @@
 "use client"
 
-// Opiniones y valoraciones (reubicado desde la home anterior, 06-oct-2026).
-// Misma lógica: valoración pública en Google y formulario directo, que entra por
-// /api/contact como «RESEÑA CLIENTE». Sin testimonios inventados.
+// Opiniones y valoraciones. Desde el 23/12/2026 las que dejan los clientes en el
+// formulario SE VEN aquí (antes entraban al CRM como un lead y no salían en ningún
+// sitio): van por /api/opinion → CRM (tabla opiniones), salen publicadas al momento
+// y Axel quita el spam desde el CRM. Sin testimonios inventados: solo lo que mandan.
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { MessageSquarePlus, Star, X } from 'lucide-react'
 import { track } from '@/lib/website-events'
+import type { OpinionPublica } from '@/lib/opiniones'
 
 function ModalResena({ abierto, onClose }: { abierto: boolean; onClose: () => void }) {
   const [nombre, setNombre] = useState('')
@@ -15,24 +18,33 @@ function ModalResena({ abierto, onClose }: { abierto: boolean; onClose: () => vo
   const [hoverEstrellas, setHoverEstrellas] = useState(0)
   const [comentario, setComentario] = useState('')
   const [estado, setEstado] = useState<'idle' | 'enviando' | 'ok' | 'error'>('idle')
+  const [motivo, setMotivo] = useState('')
+  const [trampa, setTrampa] = useState('')
+  const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setEstado('enviando')
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch('/api/opinion', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: nombre,
-          message: `[RESEÑA CLIENTE - ${estrellas} ESTRELLAS] Empresa/Cargo: ${empresa} | Opinión: ${comentario}`,
-          origen: { tipo: 'reseña_cliente', estrellas, empresa, landing: window.location.pathname },
+          nombre,
+          empresa,
+          estrellas,
+          texto: comentario,
+          origen: window.location.pathname,
+          website: trampa,
         }),
       })
       if (res.ok) {
         track('form_submit', { form: 'resena_cliente', estrellas })
         setEstado('ok')
+        router.refresh()
       } else {
+        const data = await res.json().catch(() => ({}))
+        setMotivo(typeof data.error === 'string' ? data.error : '')
         setEstado('error')
       }
     } catch {
@@ -63,7 +75,7 @@ function ModalResena({ abierto, onClose }: { abierto: boolean; onClose: () => vo
             </div>
             <h3 className="mb-2 text-2xl font-black text-white">¡Muchas gracias!</h3>
             <p className="text-sm leading-6" style={{ color: 'rgba(245,245,245,0.7)' }}>
-              Tu valoración ha sido enviada al equipo. Nos ayuda muchísimo a seguir mejorando nuestras automatizaciones y dar el mejor servicio.
+              Tu opinión ya está publicada en la web. Nos ayuda muchísimo a seguir mejorando y a que otras empresas se animen a dar el paso.
             </p>
             <button
               onClick={() => { setEstado('idle'); onClose() }}
@@ -75,11 +87,22 @@ function ModalResena({ abierto, onClose }: { abierto: boolean; onClose: () => vo
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Campo trampa para bots: una persona no lo ve ni lo rellena. */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={trampa}
+              onChange={(e) => setTrampa(e.target.value)}
+              className="absolute -left-[9999px] h-0 w-0 opacity-0"
+            />
             <div>
               <p className="mb-1 text-xs font-semibold uppercase tracking-widest" style={{ color: 'var(--accent-light)' }}>Tu experiencia</p>
               <h3 className="text-2xl font-black text-white">Déjanos tu opinión</h3>
               <p className="text-xs" style={{ color: 'rgba(245,245,245,0.55)' }}>
-                ¿Has implementado automatizaciones o recibido un diagnóstico con SendaIA? Cuéntanos tu experiencia real.
+                ¿Has trabajado con SendaIA? Cuéntanos tu experiencia real. Tu nombre, tu empresa y tu opinión se publicarán en esta web.
               </p>
             </div>
 
@@ -143,6 +166,8 @@ function ModalResena({ abierto, onClose }: { abierto: boolean; onClose: () => vo
               <textarea
                 required
                 rows={3}
+                minLength={10}
+                maxLength={1500}
                 value={comentario}
                 onChange={(e) => setComentario(e.target.value)}
                 placeholder="¿Qué proceso automatizaste? ¿Qué resultado o impacto ha tenido en el día a día?"
@@ -152,7 +177,7 @@ function ModalResena({ abierto, onClose }: { abierto: boolean; onClose: () => vo
             </div>
 
             {estado === 'error' && (
-              <p className="text-xs text-red-400">Hubo un error al enviar. Por favor, inténtalo de nuevo.</p>
+              <p className="text-xs text-red-400">{motivo || 'Hubo un error al enviar. Por favor, inténtalo de nuevo.'}</p>
             )}
 
             <div className="flex gap-3 pt-2">
@@ -170,7 +195,7 @@ function ModalResena({ abierto, onClose }: { abierto: boolean; onClose: () => vo
                 className="w-1/2 rounded-full py-3 text-xs font-bold text-white transition-all hover:scale-105"
                 style={{ background: 'var(--accent)' }}
               >
-                {estado === 'enviando' ? 'Enviando...' : 'Enviar reseña'}
+                {estado === 'enviando' ? 'Enviando...' : 'Publicar opinión'}
               </button>
             </div>
           </form>
@@ -180,11 +205,31 @@ function ModalResena({ abierto, onClose }: { abierto: boolean; onClose: () => vo
   )
 }
 
-export default function Opiniones() {
+function Tarjeta({ o }: { o: OpinionPublica }) {
+  return (
+    <figure className="flex flex-col rounded-3xl p-6 text-left" style={{ background: 'var(--card)', border: '1px solid rgba(184,115,74,0.22)' }}>
+      <div className="flex items-center gap-0.5" aria-label={`${o.estrellas} de 5 estrellas`}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Star key={n} className="h-4 w-4" fill={n <= o.estrellas ? '#B8734A' : 'none'} stroke={n <= o.estrellas ? '#B8734A' : 'rgba(255,255,255,0.3)'} />
+        ))}
+      </div>
+      <blockquote className="mt-3 flex-1 whitespace-pre-line break-words text-sm leading-6" style={{ color: 'rgba(245,245,245,0.85)' }}>
+        «{o.texto}»
+      </blockquote>
+      <figcaption className="mt-4 text-xs break-words">
+        <span className="font-bold text-white">{o.nombre}</span>
+        {o.empresa ? <span style={{ color: 'rgba(245,245,245,0.55)' }}> · {o.empresa}</span> : null}
+      </figcaption>
+    </figure>
+  )
+}
+
+export default function Opiniones({ opiniones = [] }: { opiniones?: OpinionPublica[] }) {
   const [modalAbierto, setModalAbierto] = useState(false)
+  const media = opiniones.length ? opiniones.reduce((a, o) => a + o.estrellas, 0) / opiniones.length : 0
 
   return (
-    <section id="opiniones" className="sobre-azul bg-azul text-roto py-20 sm:py-28 relative">
+    <section id="opiniones" className="sobre-azul scroll-mt-20 bg-azul text-roto py-20 sm:py-28 relative">
       <div className="mx-auto max-w-5xl px-6">
         <div className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-4" style={{ background: 'rgba(184,115,74,0.12)', border: '1px solid rgba(184,115,74,0.3)' }}>
@@ -194,14 +239,32 @@ export default function Opiniones() {
             </span>
           </div>
 
-          <h2 className="text-3xl font-black sm:text-5xl mb-4">
-            ¿Has trabajado con nosotros?<br />
-            <span className="gradient-text">Déjanos tu valoración</span>
-          </h2>
+          {opiniones.length > 0 ? (
+            <h2 className="text-3xl font-black sm:text-5xl mb-4">
+              Lo que dicen<br />
+              <span className="gradient-text">nuestros clientes</span>
+            </h2>
+          ) : (
+            <h2 className="text-3xl font-black sm:text-5xl mb-4">
+              ¿Has trabajado con nosotros?<br />
+              <span className="gradient-text">Déjanos tu valoración</span>
+            </h2>
+          )}
           <p className="mx-auto max-w-2xl text-sm leading-7 mb-10" style={{ color: 'rgba(245,245,245,0.65)' }}>
             Trabajamos con total transparencia: sin testimonios inventados ni promesas mágicas.
             Si has implementado una automatización en tu negocio o has realizado un diagnóstico con nosotros, tu opinión ayuda a otras empresas a dar el paso.
           </p>
+
+          {opiniones.length > 0 && (
+            <>
+              <p className="mb-6 text-sm font-semibold" style={{ color: 'var(--accent-light)' }}>
+                {media.toLocaleString('es-ES', { maximumFractionDigits: 1 })} de 5 · {opiniones.length} {opiniones.length === 1 ? 'opinión' : 'opiniones'}
+              </p>
+              <div className="mb-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {opiniones.slice(0, 9).map((o) => <Tarjeta key={o.id} o={o} />)}
+              </div>
+            </>
+          )}
 
           {/* Tarjetas de opciones para valorar */}
           <div className="grid gap-6 sm:grid-cols-2 max-w-3xl mx-auto text-left">
@@ -243,7 +306,7 @@ export default function Opiniones() {
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2">Opinión directa</h3>
                 <p className="text-xs leading-5 mb-6" style={{ color: 'rgba(245,245,245,0.6)' }}>
-                  Envíanos tus comentarios, puntuación y experiencia para ayudarnos a seguir perfeccionando nuestras soluciones.
+                  Escribe tu opinión y tu puntuación aquí mismo: se publica en esta web con tu nombre y tu empresa.
                 </p>
               </div>
 
@@ -258,7 +321,7 @@ export default function Opiniones() {
           </div>
 
           <p className="mt-8 text-xs font-medium" style={{ color: 'rgba(245,245,245,0.4)' }}>
-            🔒 Tratamiento confidencial y transparente conforme al RGPD.
+            Las opiniones las escriben nuestros clientes y se publican tal cual. Si quieres que retiremos la tuya, escríbenos a info@sendaia.es.
           </p>
         </div>
       </div>

@@ -22,6 +22,7 @@ import WhatsAppButton from "./WhatsAppButton"
 import SistemaScroll from "./components/SistemaScroll"
 import { FOTOS, PASOS } from "./components/datos"
 import HeroFondo from "./components/HeroFondo"
+import OpinionesSeccion from "./components/OpinionesSeccion"
 import { BotonAria, BotonVoz, BotonWhatsApp, HomeEfectos, IrAAgentes } from "./components/HomeClient"
 
 // PREVIEW: Home estilizada, rapida y directa.
@@ -190,6 +191,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ── Opiniones de clientes (23/12/2026): las que dejan en el formulario salen aquí ── */}
+      <OpinionesSeccion />
 
       {/* ── 3 · ESCAPARATE DE DEMOS (Compacto: 3 tarjetas de impacto sin saturar) ── */}
       <section id="demos" className="scroll-mt-20 bg-piedra py-16 sm:py-24">

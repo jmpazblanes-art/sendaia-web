@@ -18,10 +18,9 @@ const CRM_WEBFORM_URL =
 // emails inválidos con un 200, creaba fichas basura en el CRM y encima disparaba
 // un correo de bienvenida por cada una (comprobado el 04-sep: 2 correos reales).
 //
-// OJO: por aquí entran DOS formularios de la home. El de diagnóstico manda
-// name+email+phone+message, pero el de RESEÑA DE CLIENTE manda solo name+message
-// (no le pide el email a nadie). Por eso el email se valida solo si viene: exigirlo
-// siempre rompería las reseñas, que hoy funcionan.
+// OJO: el email se valida solo si viene. Hasta el 23/12/2026 por aquí entraban también
+// las reseñas (solo name+message); ahora van por /api/opinion, pero se deja así por si
+// algún formulario viejo cacheado sigue mandando sin email.
 function validar(body: Record<string, unknown>): string | null {
   const nombre = String(body.name ?? body.nombre ?? '').trim()
   const email = String(body.email ?? '').trim()

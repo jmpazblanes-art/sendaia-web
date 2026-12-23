@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { PaginaInterior, Hero, Titular, CtaDiagnostico } from '../components/Pagina'
-import Opiniones from '../components/Opiniones'
+import OpinionesSeccion from '../components/OpinionesSeccion'
 import { FOTOS, PASOS, PILARES, meta } from '../components/datos'
 
 export const metadata = meta(
@@ -87,7 +87,7 @@ export default function SobreSendaia() {
         </div>
       </section>
 
-      <Opiniones />
+      <OpinionesSeccion />
       <CtaDiagnostico />
     </PaginaInterior>
   )
