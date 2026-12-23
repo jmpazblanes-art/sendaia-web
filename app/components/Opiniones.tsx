@@ -55,7 +55,7 @@ function ModalResena({ abierto, onClose }: { abierto: boolean; onClose: () => vo
   if (!abierto) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(8px)' }}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(8px)' }}>
       <div
         className="relative w-full max-w-lg overflow-hidden rounded-3xl p-7 sm:p-9 shadow-2xl"
         style={{ background: '#173A4A', border: '1px solid rgba(184,115,74,0.35)' }}

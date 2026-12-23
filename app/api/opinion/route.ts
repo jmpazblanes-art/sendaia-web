@@ -75,7 +75,9 @@ export async function POST(request: Request) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-webhook-token': token },
       body: JSON.stringify(opinion),
-      signal: AbortSignal.timeout(10000),
+      // 25 s: con el CRM frío la primera tardó más de 10 y el cliente vio un error
+      // con la opinión ya guardada (23/12).
+      signal: AbortSignal.timeout(25000),
     })
     const data = (await res.json().catch(() => ({}))) as { error?: string }
     if (!res.ok) {
