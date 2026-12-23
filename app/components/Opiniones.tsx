@@ -207,7 +207,7 @@ function ModalResena({ abierto, onClose }: { abierto: boolean; onClose: () => vo
 
 function Tarjeta({ o }: { o: OpinionPublica }) {
   return (
-    <figure className="flex flex-col rounded-3xl p-6 text-left" style={{ background: 'var(--card)', border: '1px solid rgba(184,115,74,0.22)' }}>
+    <figure className="flex w-full flex-col rounded-3xl p-6 text-left sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]" style={{ background: 'var(--card)', border: '1px solid rgba(184,115,74,0.22)' }}>
       <div className="flex items-center gap-0.5" aria-label={`${o.estrellas} de 5 estrellas`}>
         {[1, 2, 3, 4, 5].map((n) => (
           <Star key={n} className="h-4 w-4" fill={n <= o.estrellas ? '#B8734A' : 'none'} stroke={n <= o.estrellas ? '#B8734A' : 'rgba(255,255,255,0.3)'} />
@@ -260,7 +260,7 @@ export default function Opiniones({ opiniones = [] }: { opiniones?: OpinionPubli
               <p className="mb-6 text-sm font-semibold" style={{ color: 'var(--accent-light)' }}>
                 {media.toLocaleString('es-ES', { maximumFractionDigits: 1 })} de 5 · {opiniones.length} {opiniones.length === 1 ? 'opinión' : 'opiniones'}
               </p>
-              <div className="mb-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mb-12 flex flex-wrap justify-center gap-5">
                 {opiniones.slice(0, 9).map((o) => <Tarjeta key={o.id} o={o} />)}
               </div>
             </>
