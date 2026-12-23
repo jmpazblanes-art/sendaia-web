@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { PaginaInterior, Hero, Titular, CtaDiagnostico } from '../components/Pagina'
+import { PaginaInterior, Hero, Titular, CtaDiagnostico, CtaTrasDemo } from '../components/Pagina'
 import { VideoBajoDemanda } from '../components/HomeClient'
 import { FOTOS, VIDEOS_DEMO, meta } from '../components/datos'
 
@@ -151,6 +151,7 @@ export default function Automatizaciones() {
                       <div>
                         <VideoBajoDemanda {...VIDEOS_DEMO[b.video]} />
                         <p className="mt-2 text-sm text-grafito-suave">Vídeo: {VIDEOS_DEMO[b.video].titulo.toLowerCase()}.</p>
+                        <CtaTrasDemo origen={`automatizaciones_${b.id}`} />
                       </div>
                     )}
                     {b.enlace && (

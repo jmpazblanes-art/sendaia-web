@@ -113,3 +113,16 @@ export function CtaDiagnostico({ titulo = '¿Qué tarea sigue haciendo una perso
     </section>
   )
 }
+
+/**
+ * Enlace al diagnóstico justo debajo de un vídeo de demo (23/12/2026). Motivo: el 22/12 una
+ * visita desde Google vio 3 demos en /automatizaciones y se fue sin contacto; el botón solo
+ * estaba arriba del todo y al final. Lleva al formulario #contacto de la misma página.
+ */
+export function CtaTrasDemo({ origen }: { origen: string }) {
+  return (
+    <a href="#contacto" data-cta={`demo_diagnostico_${origen}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-cobre-texto hover:underline">
+      ¿Lo quieres en tu empresa? Pide tu diagnóstico <span aria-hidden>→</span>
+    </a>
+  )
+}

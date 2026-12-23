@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, Check, MessageCircle, PhoneCall, Sparkles } from 'lucide-react'
-import { PaginaInterior, Hero, Titular, CtaDiagnostico } from '../components/Pagina'
+import { PaginaInterior, Hero, Titular, CtaDiagnostico, CtaTrasDemo } from '../components/Pagina'
 import { BotonAria, BotonVoz, BotonWhatsApp, DemoVideo, VideoBajoDemanda } from '../components/HomeClient'
 import { DEMOS_NEGOCIO, FOTOS, VIDEOS_DEMO, meta } from '../components/datos'
 
@@ -133,6 +133,7 @@ export default function Agentes() {
             <div className="aparece">
               <DemoVideo id={DEMOS_NEGOCIO[0].id} titulo={DEMOS_NEGOCIO[0].titulo} clave="agentes_clinica" />
               <p className="mt-3 text-sm text-grafito-suave">Demo real: el agente atendiendo y agendando citas en una clínica.</p>
+              <CtaTrasDemo origen="agentes_clinica" />
             </div>
           </div>
           <div className="mt-16 border-t border-azul/15 pt-12">
@@ -155,6 +156,7 @@ export default function Agentes() {
             <div className="aparece">
               <VideoBajoDemanda {...VIDEOS_DEMO[2]} />
               <p className="mt-3 text-sm text-grafito-suave">Vídeo: el agente atendiendo y agendando por WhatsApp.</p>
+              <CtaTrasDemo origen="agentes_whatsapp" />
             </div>
           </div>
           <div className="mt-16 border-t border-azul/15 pt-12">

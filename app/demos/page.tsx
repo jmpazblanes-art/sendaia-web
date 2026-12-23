@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, FileText, MessageCircle, PhoneCall, Sparkles } from 'lucide-react'
-import { PaginaInterior, Hero, Titular, CtaDiagnostico } from '../components/Pagina'
+import { PaginaInterior, Hero, Titular, CtaDiagnostico, CtaTrasDemo } from '../components/Pagina'
 import { BotonAria, BotonVoz, BotonWhatsApp, DemoVideo, VideoBajoDemanda } from '../components/HomeClient'
 import { DEMOS_NEGOCIO, SECTORES_RESUMEN, VIDEOS_DEMO, meta } from '../components/datos'
 
@@ -81,6 +81,8 @@ export default function Demos() {
                 <Link href={d.sector} data-cta={`demos_sector_${d.clave}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-cobre-texto hover:underline">
                   Cómo lo aplicamos <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </Link>
+                <br />
+                <CtaTrasDemo origen={`demos_${d.clave}`} />
               </article>
             ))}
           </div>
@@ -97,6 +99,7 @@ export default function Demos() {
                 <VideoBajoDemanda {...v} clave={`demos_${v.clave}`} />
                 <h3 className="mt-5 font-display text-2xl font-semibold text-azul">{v.titulo}</h3>
                 <p className="mt-2 leading-relaxed text-grafito-suave">{v.texto}</p>
+                <CtaTrasDemo origen={`demos_${v.clave}`} />
               </article>
             ))}
           </div>
